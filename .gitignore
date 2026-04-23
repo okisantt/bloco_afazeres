@@ -13,6 +13,9 @@ backend/data/*.db-journal
 backend/data/*.db-wal
 backend/data/*.db-shm
 
+# TypeScript incremental build info
+*.tsbuildinfo
+
 # Editor / OS
 .vscode/
 .idea/
