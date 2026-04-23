@@ -1,0 +1,13 @@
+{
+  "name": "o-pessoal-mvds",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Organizador pessoal (tarefas, metas, hábitos) - versão simplificada estilo Notion",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "install:all": "npm --prefix backend install && npm --prefix frontend install"
+  },
+  "author": "okisantt <devvreplace@gmail.com>",
+  "license": "MIT"
+}
