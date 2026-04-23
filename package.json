@@ -4,9 +4,11 @@
   "private": true,
   "description": "Organizador pessoal (tarefas, metas, hábitos) - versão simplificada estilo Notion",
   "scripts": {
-    "dev:backend": "npm --prefix backend run dev",
-    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "concurrently --kill-others-on-fail -n backend,frontend -c cyan.bold,magenta.bold \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
     "install:all": "npm --prefix backend install && npm --prefix frontend install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
   },
   "author": "okisantt <devvreplace@gmail.com>",
   "license": "MIT"
