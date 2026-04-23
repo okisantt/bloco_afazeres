@@ -95,8 +95,8 @@ export function TasksPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-8 py-10">
-      <div className="flex items-end justify-between mb-8">
+    <div className="max-w-2xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
+      <div className="flex items-end justify-between mb-6 sm:mb-8">
         <div>
           <h1 className="text-3xl font-bold text-[var(--text)]">Tarefas</h1>
           <p className="text-sm text-[var(--text-3)] mt-1">

@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { BottomNav } from './components/BottomNav';
 import { Sidebar } from './components/Sidebar';
 import { ToastStack } from './components/ToastStack';
 import { ToastProvider } from './hooks/useToast';
@@ -12,7 +13,7 @@ export default function App() {
     <ToastProvider>
       <div className="flex h-full">
         <Sidebar />
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto pb-16 md:pb-0">
           <Routes>
             <Route path="/" element={<Navigate to="/inicio" replace />} />
             <Route path="/inicio" element={<DashboardPage />} />
@@ -23,6 +24,7 @@ export default function App() {
           </Routes>
         </main>
       </div>
+      <BottomNav />
       <ToastStack />
     </ToastProvider>
   );

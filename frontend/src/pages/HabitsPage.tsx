@@ -101,8 +101,8 @@ export function HabitsPage() {
   const allDoneToday = habits.length > 0 && habits.every((h) => h.checkins.includes(today));
 
   return (
-    <div className="max-w-2xl mx-auto px-8 py-10">
-      <div className="flex items-end justify-between mb-8">
+    <div className="max-w-2xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
+      <div className="flex items-end justify-between mb-6 sm:mb-8">
         <div>
           <h1 className="text-3xl font-bold text-[var(--text)]">Hábitos</h1>
           <p className="text-sm text-[var(--text-3)] mt-1">
@@ -227,7 +227,7 @@ export function HabitsPage() {
                         key={iso}
                         onClick={() => onToggle(h, iso)}
                         title={iso}
-                        className={`flex flex-col items-center gap-1 py-1.5 rounded-lg text-[10px] transition-all
+                        className={`flex flex-col items-center gap-0.5 sm:gap-1 py-1 sm:py-1.5 rounded-lg text-[9px] sm:text-[10px] transition-all
                           ${checked
                             ? 'bg-[var(--accent)] text-white'
                             : isToday
@@ -235,8 +235,8 @@ export function HabitsPage() {
                             : 'bg-stone-50 text-[var(--text-3)] hover:bg-stone-100'
                           }`}
                       >
-                        <span className="font-medium">{short}</span>
-                        <span className="opacity-60 capitalize">{label}</span>
+                        <span className="font-semibold">{short}</span>
+                        <span className="opacity-60 capitalize hidden xs:inline">{label}</span>
                       </button>
                     );
                   })}

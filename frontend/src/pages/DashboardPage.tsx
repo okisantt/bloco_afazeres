@@ -61,9 +61,9 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-8 py-10">
+    <div className="max-w-2xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
       {/* Header */}
-      <div className="mb-10">
+      <div className="mb-6 sm:mb-10">
         <p className="text-[var(--text-3)] text-sm capitalize">{weekday}</p>
         <h1 className="text-3xl font-bold text-[var(--text)] mt-1">
           {greeting()} 👋
@@ -71,7 +71,7 @@ export function DashboardPage() {
       </div>
 
       {/* Summary strip */}
-      <div className="grid grid-cols-3 gap-3 mb-10">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-6 sm:mb-10">
         <StatCard
           label="pendentes"
           value={pending.length}

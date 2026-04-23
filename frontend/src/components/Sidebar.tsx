@@ -11,7 +11,7 @@ const nav = [
 export function Sidebar() {
   return (
     <aside
-      className="w-56 shrink-0 h-full flex flex-col border-r border-[var(--border)]"
+      className="hidden md:flex w-56 shrink-0 h-full flex-col border-r border-[var(--border)]"
       style={{ background: '#F2F0EC' }}
     >
       <div className="px-5 pt-6 pb-4">

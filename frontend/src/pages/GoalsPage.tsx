@@ -83,8 +83,8 @@ export function GoalsPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-8 py-10">
-      <div className="flex items-end justify-between mb-8">
+    <div className="max-w-2xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
+      <div className="flex items-end justify-between mb-6 sm:mb-8">
         <div>
           <h1 className="text-3xl font-bold text-[var(--text)]">Metas</h1>
           <p className="text-sm text-[var(--text-3)] mt-1">
@@ -113,7 +113,7 @@ export function GoalsPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs text-[var(--text-3)]">Alvo</label>
               <div className="flex gap-1.5">
@@ -160,7 +160,7 @@ export function GoalsPage() {
             const done = pct >= 100;
             return (
               <div key={g.id} className="card group fade-in">
-                <div className="flex items-start gap-4">
+                <div className="flex items-start gap-3 sm:gap-4">
                   <ProgressRing pct={pct} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
