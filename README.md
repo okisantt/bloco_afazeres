@@ -38,3 +38,6 @@ Depois abra `http://localhost:5173` no navegador.
 - **Tarefas** — criar, editar, marcar como concluída, prioridades, prazos
 - **Metas** — definir alvo numérico, acompanhar progresso %, prazo
 - **Hábitos** — diários ou semanais, check-in por data, streak automático
+
+- <img width="1919" height="1036" alt="image" src="https://github.com/user-attachments/assets/6e7f9e38-e0f1-4079-af96-8e8f57141739" />
+
