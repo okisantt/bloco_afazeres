@@ -1,38 +1,57 @@
+import { BarChart3, CalendarCheck2, CheckSquare, LayoutDashboard } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
-const items = [
-  { to: '/tarefas', label: 'Tarefas', icon: '✓' },
-  { to: '/metas', label: 'Metas', icon: '◎' },
-  { to: '/habitos', label: 'Hábitos', icon: '↻' },
+const nav = [
+  { to: '/inicio', label: 'Início', icon: LayoutDashboard },
+  { to: '/tarefas', label: 'Tarefas', icon: CheckSquare },
+  { to: '/metas', label: 'Metas', icon: BarChart3 },
+  { to: '/habitos', label: 'Hábitos', icon: CalendarCheck2 },
 ];
 
 export function Sidebar() {
   return (
-    <aside className="w-60 shrink-0 border-r border-ink-200 bg-ink-100/60 h-full flex flex-col">
-      <div className="px-4 py-5 border-b border-ink-200">
-        <h1 className="text-lg font-semibold text-ink-900 leading-tight">O. Pessoal</h1>
-        <p className="text-xs text-ink-500 mt-0.5">Organização MVDS</p>
+    <aside
+      className="w-56 shrink-0 h-full flex flex-col border-r border-[var(--border)]"
+      style={{ background: '#F2F0EC' }}
+    >
+      <div className="px-5 pt-6 pb-4">
+        <p className="text-[11px] uppercase tracking-widest text-[var(--text-3)] font-semibold">
+          Pessoal
+        </p>
+        <h1 className="text-xl font-bold text-[var(--text)] mt-0.5 leading-tight">
+          MVDS
+        </h1>
       </div>
-      <nav className="flex-1 px-2 py-3 space-y-1">
-        {items.map((item) => (
+
+      <nav className="flex-1 px-3 space-y-0.5">
+        {nav.map(({ to, label, icon: Icon }) => (
           <NavLink
-            key={item.to}
-            to={item.to}
+            key={to}
+            to={to}
             className={({ isActive }) =>
-              `flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition-colors ${
+              `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-all duration-150 ${
                 isActive
-                  ? 'bg-white text-ink-900 shadow-sm border border-ink-200'
-                  : 'text-ink-600 hover:bg-ink-200/50'
+                  ? 'bg-white text-[var(--text)] font-medium shadow-sm border border-[var(--border)]'
+                  : 'text-[var(--text-2)] hover:text-[var(--text)] hover:bg-white/60'
               }`
             }
           >
-            <span className="text-ink-400 w-4 text-center">{item.icon}</span>
-            <span>{item.label}</span>
+            {({ isActive }) => (
+              <>
+                <Icon
+                  size={16}
+                  className={isActive ? 'text-[var(--accent)]' : 'text-[var(--text-3)]'}
+                  strokeWidth={isActive ? 2.2 : 1.8}
+                />
+                {label}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
-      <div className="px-4 py-3 text-[11px] text-ink-400 border-t border-ink-200">
-        v0.1.0 · local
+
+      <div className="px-5 py-4 text-[10px] text-[var(--text-3)]">
+        v0.1.0
       </div>
     </aside>
   );

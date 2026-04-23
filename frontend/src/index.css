@@ -3,35 +3,130 @@
 @tailwind utilities;
 
 @layer base {
-  html, body, #root {
-    height: 100%;
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --border: #E6E3DC;
+    --border-strong: #C9C4BB;
+    --text: #1C1917;
+    --text-2: #57534E;
+    --text-3: #A8A29E;
+    --accent: #18181B;
+    --accent-hover: #27272A;
+    --focus: #3B82F6;
   }
+
+  html, body, #root { height: 100%; }
+
   body {
-    @apply bg-ink-50 text-ink-800 font-sans antialiased;
+    @apply font-sans antialiased;
+    background: var(--bg);
+    color: var(--text);
   }
+
+  * { box-sizing: border-box; }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors;
+    @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium rounded-lg
+           transition-all duration-150 cursor-pointer select-none;
+    &:focus-visible {
+      @apply outline-none ring-2 ring-blue-500 ring-offset-1;
+    }
+    &:disabled {
+      @apply opacity-40 cursor-not-allowed;
+    }
   }
+
   .btn-primary {
-    @apply btn bg-ink-800 text-white hover:bg-ink-700;
+    @apply btn px-3.5 py-2 bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]
+           active:scale-[0.97];
   }
+
+  .btn-secondary {
+    @apply btn px-3.5 py-2 bg-white text-[var(--text-2)] border border-[var(--border)]
+           hover:border-[var(--border-strong)] hover:text-[var(--text)] active:scale-[0.97];
+  }
+
   .btn-ghost {
-    @apply btn text-ink-600 hover:bg-ink-100;
+    @apply btn px-2.5 py-1.5 text-[var(--text-3)] hover:text-[var(--text)] hover:bg-stone-100
+           active:scale-[0.97];
   }
+
   .btn-danger {
-    @apply btn text-red-600 hover:bg-red-50;
+    @apply btn px-2.5 py-1.5 text-red-500 hover:text-red-600 hover:bg-red-50
+           active:scale-[0.97];
   }
+
   .input {
-    @apply w-full px-3 py-2 text-sm rounded-md border border-ink-200 bg-white
-           focus:outline-none focus:ring-2 focus:ring-ink-800/10 focus:border-ink-400;
+    @apply w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)]
+           bg-white text-[var(--text)] placeholder:text-[var(--text-3)]
+           transition-colors duration-150;
+    &:focus {
+      @apply outline-none border-[var(--border-strong)];
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
   }
+
   .card {
-    @apply bg-white rounded-lg border border-ink-200 p-4;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    transition: box-shadow 0.15s ease;
   }
-  .chip {
-    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
+
+  .card-hover {
+    @apply card cursor-pointer;
+    &:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      border-color: var(--border-strong);
+    }
   }
+
+  .badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium;
+  }
+}
+
+/* Checkbox animation */
+.check-anim {
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.check-anim:active {
+  transform: scale(0.9);
+}
+
+/* Progress ring */
+.progress-ring circle {
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Fade slide in */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+.fade-in {
+  animation: fadeSlideIn 0.2s ease forwards;
+}
+
+/* Toast */
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0);    }
+}
+@keyframes toastOut {
+  from { opacity: 1; transform: translateX(0);    }
+  to   { opacity: 0; transform: translateX(12px); }
+}
+.toast-in  { animation: toastIn  0.25s ease forwards; }
+.toast-out { animation: toastOut 0.2s  ease forwards; }
+
+/* Strikethrough smooth */
+.strike {
+  text-decoration: line-through;
+  color: var(--text-3);
+  transition: color 0.2s, text-decoration 0.2s;
 }
