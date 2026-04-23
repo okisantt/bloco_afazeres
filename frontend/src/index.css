@@ -13,7 +13,6 @@
     --text-3: #A8A29E;
     --accent: #18181B;
     --accent-hover: #27272A;
-    --focus: #3B82F6;
   }
 
   html, body, #root { height: 100%; }
@@ -28,45 +27,79 @@
 }
 
 @layer components {
+  /* Base button — repeated inline in variants (no @apply of custom classes) */
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium rounded-lg
-           transition-all duration-150 cursor-pointer select-none;
-    &:focus-visible {
-      @apply outline-none ring-2 ring-blue-500 ring-offset-1;
-    }
-    &:disabled {
-      @apply opacity-40 cursor-not-allowed;
-    }
+    @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium
+           rounded-lg transition-all duration-150 cursor-pointer select-none;
+  }
+  .btn:focus-visible {
+    @apply outline-none ring-2 ring-blue-500 ring-offset-1;
+  }
+  .btn:disabled {
+    @apply opacity-40 cursor-not-allowed;
   }
 
   .btn-primary {
-    @apply btn px-3.5 py-2 bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]
-           active:scale-[0.97];
+    @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium
+           rounded-lg transition-all duration-150 cursor-pointer select-none
+           px-3.5 py-2 text-white active:scale-[0.97];
+    background-color: var(--accent);
+  }
+  .btn-primary:hover {
+    background-color: var(--accent-hover);
+  }
+  .btn-primary:focus-visible {
+    @apply outline-none ring-2 ring-blue-500 ring-offset-1;
   }
 
   .btn-secondary {
-    @apply btn px-3.5 py-2 bg-white text-[var(--text-2)] border border-[var(--border)]
-           hover:border-[var(--border-strong)] hover:text-[var(--text)] active:scale-[0.97];
+    @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium
+           rounded-lg transition-all duration-150 cursor-pointer select-none
+           px-3.5 py-2 bg-white border border-[#E6E3DC] active:scale-[0.97];
+    color: var(--text-2);
+  }
+  .btn-secondary:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .btn-secondary:focus-visible {
+    @apply outline-none ring-2 ring-blue-500 ring-offset-1;
   }
 
   .btn-ghost {
-    @apply btn px-2.5 py-1.5 text-[var(--text-3)] hover:text-[var(--text)] hover:bg-stone-100
-           active:scale-[0.97];
+    @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium
+           rounded-lg transition-all duration-150 cursor-pointer select-none
+           px-2.5 py-1.5 hover:bg-stone-100 active:scale-[0.97];
+    color: var(--text-3);
+  }
+  .btn-ghost:hover {
+    color: var(--text);
+  }
+  .btn-ghost:focus-visible {
+    @apply outline-none ring-2 ring-blue-500 ring-offset-1;
   }
 
   .btn-danger {
-    @apply btn px-2.5 py-1.5 text-red-500 hover:text-red-600 hover:bg-red-50
-           active:scale-[0.97];
+    @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium
+           rounded-lg transition-all duration-150 cursor-pointer select-none
+           px-2.5 py-1.5 text-red-500 hover:text-red-600 hover:bg-red-50 active:scale-[0.97];
+  }
+  .btn-danger:focus-visible {
+    @apply outline-none ring-2 ring-red-400 ring-offset-1;
   }
 
   .input {
-    @apply w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)]
-           bg-white text-[var(--text)] placeholder:text-[var(--text-3)]
-           transition-colors duration-150;
-    &:focus {
-      @apply outline-none border-[var(--border-strong)];
-      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
-    }
+    @apply w-full px-3 py-2 text-sm rounded-lg border bg-white transition-colors duration-150;
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .input::placeholder {
+    color: var(--text-3);
+  }
+  .input:focus {
+    @apply outline-none;
+    border-color: var(--border-strong);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
   }
 
   .card {
@@ -78,11 +111,16 @@
   }
 
   .card-hover {
-    @apply card cursor-pointer;
-    &:hover {
-      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
-      border-color: var(--border-strong);
-    }
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    cursor: pointer;
+  }
+  .card-hover:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    border-color: var(--border-strong);
   }
 
   .badge {
@@ -124,9 +162,8 @@
 .toast-in  { animation: toastIn  0.25s ease forwards; }
 .toast-out { animation: toastOut 0.2s  ease forwards; }
 
-/* Strikethrough smooth */
+/* Strikethrough */
 .strike {
   text-decoration: line-through;
   color: var(--text-3);
-  transition: color 0.2s, text-decoration 0.2s;
 }
