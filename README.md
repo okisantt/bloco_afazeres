@@ -1,43 +1,45 @@
-# O. Pessoal MVDS
+# bloco_afazeres
 
-Organizador pessoal simples (estilo Notion) com **Tarefas**, **Metas** e **Hábitos**.
+Personal organizer with a Notion-style interface, covering tasks, goals and habits.
 
-## Stack
+## Features
 
-- Frontend: React + Vite + TypeScript + TailwindCSS
-- Backend: Node.js + Express + TypeScript + SQLite
+- **Tasks** — create, edit and complete tasks, with priorities and due dates
+- **Goals** — set a numeric target, track progress in percent and set a deadline
+- **Habits** — daily or weekly habits, check-ins by date and automatic streaks
 
-## Como rodar
+## Tech
 
-Abra dois terminais na raiz do projeto.
+| Layer | Stack |
+| --- | --- |
+| Frontend | React, Vite, TypeScript, Tailwind CSS |
+| Backend | Node.js, Express, TypeScript, SQLite |
 
-**Terminal 1 — Backend** (porta 3001)
+## Project structure
+
+```
+backend/    REST API (Express) with SQLite persistence
+frontend/   Single-page app (React + Vite)
+```
+
+## Running locally
+
+Open two terminals at the project root.
+
+**Backend** (port 3001)
+
 ```bash
 cd backend
 npm install
 npm run dev
 ```
 
-**Terminal 2 — Frontend** (porta 5173)
+**Frontend** (port 5173)
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Depois abra `http://localhost:5173` no navegador.
-
-## Estrutura
-
-- `backend/` — API REST em Express com persistência em SQLite
-- `frontend/` — SPA em React (Vite) com layout estilo Notion
-- `CLAUDE.md` — documentação para sessões de IA
-
-## Funcionalidades
-
-- **Tarefas** — criar, editar, marcar como concluída, prioridades, prazos
-- **Metas** — definir alvo numérico, acompanhar progresso %, prazo
-- **Hábitos** — diários ou semanais, check-in por data, streak automático
-
-- <img width="1919" height="1036" alt="image" src="https://github.com/user-attachments/assets/6e7f9e38-e0f1-4079-af96-8e8f57141739" />
-
+Then open http://localhost:5173 in your browser.
