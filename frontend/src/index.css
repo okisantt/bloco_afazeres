@@ -1,169 +1,89 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="escuro"] *));
+
+:root {
+  color-scheme: light;
+  --bg: #f7f6f3;
+  --side: #f1efeb;
+  --surface: #ffffff;
+  --sunken: #f1efeb;
+  --line: #e6e3dc;
+  --line-strong: #c9c4bb;
+  --ink: #1c1917;
+  --ink-2: #57534e;
+  --ink-3: #78716c;
+  --accent: #1c1917;
+  --on-accent: #ffffff;
+  --good: #047857;
+  --good-soft: #e3f5ec;
+  --warn: #b45309;
+  --warn-soft: #fdf0d9;
+  --bad: #b91c1c;
+  --bad-soft: #fdecea;
+}
+
+[data-theme="escuro"] {
+  color-scheme: dark;
+  --bg: #191817;
+  --side: #141312;
+  --surface: #211f1e;
+  --sunken: #2c2927;
+  --line: #35312e;
+  --line-strong: #57514c;
+  --ink: #f3f1ee;
+  --ink-2: #c4beb7;
+  --ink-3: #9b948c;
+  --accent: #f3f1ee;
+  --on-accent: #1c1917;
+  --good: #6ee7b7;
+  --good-soft: #17352a;
+  --warn: #fbbf6b;
+  --warn-soft: #3a2a14;
+  --bad: #fca5a5;
+  --bad-soft: #41201f;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-side: var(--side);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+}
 
 @layer base {
-  :root {
-    --bg: #F7F6F3;
-    --surface: #FFFFFF;
-    --border: #E6E3DC;
-    --border-strong: #C9C4BB;
-    --text: #1C1917;
-    --text-2: #57534E;
-    --text-3: #A8A29E;
-    --accent: #18181B;
-    --accent-hover: #27272A;
-  }
-
   html, body, #root { height: 100%; }
-
-  body {
-    @apply font-sans antialiased;
-    background: var(--bg);
-    color: var(--text);
-  }
-
-  * { box-sizing: border-box; }
+  body { @apply bg-bg font-sans text-ink antialiased; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  input[type="number"]::-webkit-inner-spin-button { display: none; }
 }
 
-@layer components {
-  /* Base button — repeated inline in variants (no @apply of custom classes) */
-  .btn {
-    @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium
-           rounded-lg transition-all duration-150 cursor-pointer select-none;
-  }
-  .btn:focus-visible {
-    @apply outline-none ring-2 ring-blue-500 ring-offset-1;
-  }
-  .btn:disabled {
-    @apply opacity-40 cursor-not-allowed;
-  }
-
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium
-           rounded-lg transition-all duration-150 cursor-pointer select-none
-           px-3.5 py-2 text-white active:scale-[0.97];
-    background-color: var(--accent);
-  }
-  .btn-primary:hover {
-    background-color: var(--accent-hover);
-  }
-  .btn-primary:focus-visible {
-    @apply outline-none ring-2 ring-blue-500 ring-offset-1;
-  }
-
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium
-           rounded-lg transition-all duration-150 cursor-pointer select-none
-           px-3.5 py-2 bg-white border border-[#E6E3DC] active:scale-[0.97];
-    color: var(--text-2);
-  }
-  .btn-secondary:hover {
-    border-color: var(--border-strong);
-    color: var(--text);
-  }
-  .btn-secondary:focus-visible {
-    @apply outline-none ring-2 ring-blue-500 ring-offset-1;
-  }
-
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium
-           rounded-lg transition-all duration-150 cursor-pointer select-none
-           px-2.5 py-1.5 hover:bg-stone-100 active:scale-[0.97];
-    color: var(--text-3);
-  }
-  .btn-ghost:hover {
-    color: var(--text);
-  }
-  .btn-ghost:focus-visible {
-    @apply outline-none ring-2 ring-blue-500 ring-offset-1;
-  }
-
-  .btn-danger {
-    @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium
-           rounded-lg transition-all duration-150 cursor-pointer select-none
-           px-2.5 py-1.5 text-red-500 hover:text-red-600 hover:bg-red-50 active:scale-[0.97];
-  }
-  .btn-danger:focus-visible {
-    @apply outline-none ring-2 ring-red-400 ring-offset-1;
-  }
-
-  .input {
-    @apply w-full px-3 py-2 text-sm rounded-lg border bg-white transition-colors duration-150;
-    border-color: var(--border);
-    color: var(--text);
-  }
-  .input::placeholder {
-    color: var(--text-3);
-  }
-  .input:focus {
-    @apply outline-none;
-    border-color: var(--border-strong);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 1rem;
-    transition: box-shadow 0.15s ease;
-  }
-
-  .card-hover {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 1rem;
-    transition: box-shadow 0.15s ease, border-color 0.15s ease;
-    cursor: pointer;
-  }
-  .card-hover:hover {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-    border-color: var(--border-strong);
-  }
-
-  .badge {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium;
-  }
+@utility card {
+  @apply rounded-xl border border-line bg-surface;
 }
 
-/* Checkbox animation */
-.check-anim {
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-}
-.check-anim:active {
-  transform: scale(0.9);
+@utility control {
+  @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm placeholder:text-ink-3 focus:border-line-strong focus:outline-none focus:ring-3 focus:ring-blue-500/15;
 }
 
-/* Progress ring */
-.progress-ring circle {
-  transition: stroke-dashoffset 0.6s cubic-bezier(0.25, 1, 0.5, 1);
-}
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+.enter { animation: enter 200ms ease-out; }
 
-/* Fade slide in */
-@keyframes fadeSlideIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0);   }
-}
-.fade-in {
-  animation: fadeSlideIn 0.2s ease forwards;
-}
-
-/* Toast */
-@keyframes toastIn {
-  from { opacity: 0; transform: translateX(12px); }
-  to   { opacity: 1; transform: translateX(0);    }
-}
-@keyframes toastOut {
-  from { opacity: 1; transform: translateX(0);    }
-  to   { opacity: 0; transform: translateX(12px); }
-}
-.toast-in  { animation: toastIn  0.25s ease forwards; }
-.toast-out { animation: toastOut 0.2s  ease forwards; }
-
-/* Strikethrough */
-.strike {
-  text-decoration: line-through;
-  color: var(--text-3);
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
 }

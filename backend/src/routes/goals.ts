@@ -1,80 +1,35 @@
 import { Router } from 'express';
-import { db } from '../db.js';
+import { all, insert, one, run, update, type Db } from '../db.js';
+import { goalCreate, goalUpdate, HttpError, idOf } from '../validation.js';
 
-export const goalsRouter = Router();
+export function goalsRouter(db: Db) {
+  const router = Router();
 
-type GoalRow = {
-  id: number;
-  title: string;
-  description: string;
-  target_value: number;
-  current_value: number;
-  unit: string;
-  deadline: string | null;
-  created_at: string;
-};
+  const find = (id: number) => {
+    const row = one(db, 'SELECT * FROM goals WHERE id = ?', id);
+    if (!row) throw new HttpError(404, 'Meta não encontrada.');
+    return row;
+  };
 
-goalsRouter.get('/', (_req, res) => {
-  const rows = db
-    .prepare('SELECT * FROM goals ORDER BY created_at DESC')
-    .all() as GoalRow[];
-  res.json(rows);
-});
+  router.get('/', (_req, res) => {
+    res.json(all(db, 'SELECT * FROM goals ORDER BY current_value >= target_value, deadline IS NULL, deadline, id DESC'));
+  });
 
-goalsRouter.post('/', (req, res) => {
-  const {
-    title,
-    description = '',
-    target_value = 100,
-    current_value = 0,
-    unit = '',
-    deadline = null,
-  } = req.body ?? {};
-  if (!title || typeof title !== 'string') {
-    return res.status(400).json({ error: 'title é obrigatório' });
-  }
-  const info = db
-    .prepare(
-      `INSERT INTO goals (title, description, target_value, current_value, unit, deadline)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    )
-    .run(title.trim(), description, Number(target_value), Number(current_value), unit, deadline);
-  const row = db.prepare('SELECT * FROM goals WHERE id = ?').get(info.lastInsertRowid);
-  res.status(201).json(row);
-});
+  router.post('/', (req, res) => {
+    res.status(201).json(find(insert(db, 'goals', goalCreate.parse(req.body))));
+  });
 
-goalsRouter.patch('/:id', (req, res) => {
-  const id = Number(req.params.id);
-  const existing = db.prepare('SELECT * FROM goals WHERE id = ?').get(id);
-  if (!existing) return res.status(404).json({ error: 'meta não encontrada' });
+  router.patch('/:id', (req, res) => {
+    const id = idOf(req);
+    find(id);
+    update(db, 'goals', id, goalUpdate.parse(req.body));
+    res.json(find(id));
+  });
 
-  const { title, description, target_value, current_value, unit, deadline } = req.body ?? {};
-  db.prepare(
-    `UPDATE goals SET
-       title         = COALESCE(?, title),
-       description   = COALESCE(?, description),
-       target_value  = COALESCE(?, target_value),
-       current_value = COALESCE(?, current_value),
-       unit          = COALESCE(?, unit),
-       deadline      = COALESCE(?, deadline)
-     WHERE id = ?`,
-  ).run(
-    title ?? null,
-    description ?? null,
-    target_value != null ? Number(target_value) : null,
-    current_value != null ? Number(current_value) : null,
-    unit ?? null,
-    deadline ?? null,
-    id,
-  );
+  router.delete('/:id', (req, res) => {
+    if (run(db, 'DELETE FROM goals WHERE id = ?', idOf(req)).changes === 0) throw new HttpError(404, 'Meta não encontrada.');
+    res.status(204).end();
+  });
 
-  const row = db.prepare('SELECT * FROM goals WHERE id = ?').get(id);
-  res.json(row);
-});
-
-goalsRouter.delete('/:id', (req, res) => {
-  const id = Number(req.params.id);
-  const info = db.prepare('DELETE FROM goals WHERE id = ?').run(id);
-  if (info.changes === 0) return res.status(404).json({ error: 'meta não encontrada' });
-  res.status(204).end();
-});
+  return router;
+}

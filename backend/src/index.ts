@@ -1,29 +1,12 @@
-import express from 'express';
-import cors from 'cors';
-import { tasksRouter } from './routes/tasks.js';
-import { goalsRouter } from './routes/goals.js';
-import { habitsRouter } from './routes/habits.js';
-import './db.js';
+import { fileURLToPath } from 'node:url';
+import { createApp } from './app.js';
+import { openDb } from './db.js';
 
-const app = express();
-const PORT = Number(process.env.PORT ?? 3001);
+const file = process.env.DATABASE_FILE ?? fileURLToPath(new URL('../data/app.db', import.meta.url));
+const site = fileURLToPath(new URL('../../frontend/dist', import.meta.url));
+const port = Number(process.env.PORT ?? 3001);
 
-app.use(cors());
-app.use(express.json());
-
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'o-pessoal-mvds-backend' });
-});
-
-app.use('/api/tasks', tasksRouter);
-app.use('/api/goals', goalsRouter);
-app.use('/api/habits', habitsRouter);
-
-app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error(err);
-  res.status(500).json({ error: 'erro interno do servidor' });
-});
-
-app.listen(PORT, () => {
-  console.log(`API rodando em http://localhost:${PORT}`);
+// 127.0.0.1: outros aparelhos da rede não enxergam o servidor.
+createApp(openDb(file), site).listen(port, '127.0.0.1', () => {
+  console.log(`Bloco de Afazeres em http://localhost:${port}`);
 });

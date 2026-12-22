@@ -1,15 +1,22 @@
 {
-  "name": "o-pessoal-mvds",
-  "version": "0.1.0",
+  "name": "bloco-de-afazeres",
+  "version": "1.0.0",
   "private": true,
-  "description": "Organizador pessoal (tarefas, metas, hábitos) - versão simplificada estilo Notion",
+  "description": "Organizador pessoal com tarefas, metas e hábitos. Roda no seu computador e guarda tudo em um arquivo SQLite.",
+  "author": "okisantt",
+  "license": "MIT",
+  "engines": { "node": ">=22.13" },
+  "workspaces": ["backend", "frontend"],
   "scripts": {
-    "dev": "concurrently --kill-others-on-fail -n backend,frontend -c cyan.bold,magenta.bold \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
-    "install:all": "npm --prefix backend install && npm --prefix frontend install"
+    "dev": "concurrently --kill-others-on-fail -n api,web -c cyan,magenta \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend && npm run build -w backend",
+    "start": "npm run start -w backend",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "vitest run"
   },
   "devDependencies": {
-    "concurrently": "^9.0.1"
-  },
-  "author": "okisantt <devvreplace@gmail.com>",
-  "license": "MIT"
+    "concurrently": "^10.1.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
 }

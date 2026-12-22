@@ -1,303 +1,122 @@
-import { Calendar, Plus, Trash2 } from 'lucide-react';
-import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { tasksApi, type Priority, type Task } from '../api';
-import { useToast } from '../hooks/useToast';
+import { Calendar, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { useAction, useToast } from '../components/Toast';
+import { Badge, Button, Checkbox, Chip, Empty, Field, IconButton, LoadError, Loading, Page } from '../components/ui';
+import { tasksApi, useList, type Priority, type Task } from '../lib/api';
+import { relativeDay, useToday } from '../lib/dates';
 
-const PRIORITY_LABEL: Record<Priority, string> = { baixa: 'Baixa', media: 'Média', alta: 'Alta' };
-const PRIORITY_COLOR: Record<Priority, string> = {
-  baixa: 'bg-stone-100 text-stone-600',
-  media: 'bg-amber-100 text-amber-700',
-  alta: 'bg-red-100 text-red-600',
-};
-const PRIORITY_DOT: Record<Priority, string> = {
-  baixa: 'bg-stone-300',
-  media: 'bg-amber-400',
-  alta: 'bg-red-400',
-};
+const PRIORITIES: Priority[] = ['alta', 'media', 'baixa'];
+const LABEL: Record<Priority, string> = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
+const TONE = { alta: 'bad', media: 'warn', baixa: 'neutral' } as const;
+type Filter = 'pendentes' | Priority | 'concluidas';
+const FILTERS: [Filter, string][] = [['pendentes', 'Pendentes'], ['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa'], ['concluidas', 'Concluídas']];
 
-type Filter = 'todas' | Priority | 'concluidas';
-
-function relDate(iso: string): { label: string; late: boolean } {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const d = new Date(iso + 'T00:00:00');
-  const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
-  if (diff === 0) return { label: 'hoje', late: false };
-  if (diff === 1) return { label: 'amanhã', late: false };
-  if (diff === -1) return { label: 'ontem', late: true };
-  if (diff < 0) return { label: `${Math.abs(diff)}d atrás`, late: true };
-  return {
-    label: d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }),
-    late: false,
-  };
-}
+const matches = (task: Task, filter: Filter) => (filter === 'concluidas' ? task.done : !task.done && (filter === 'pendentes' || task.priority === filter));
+const plain = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 export function TasksPage() {
+  const today = useToday();
   const toast = useToast();
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<Filter>('todas');
+  const act = useAction();
+  const { items, loading, error, reload, put, drop } = useList(tasksApi);
+  const [filter, setFilter] = useState<Filter>('pendentes');
+  const [query, setQuery] = useState('');
+  const [editing, setEditing] = useState<number | 'new' | null>(null);
 
-  const [title, setTitle] = useState('');
-  const [priority, setPriority] = useState<Priority>('media');
-  const [dueDate, setDueDate] = useState('');
-  const [showForm, setShowForm] = useState(false);
+  const visible = items.filter((task) => matches(task, filter) && plain(`${task.title} ${task.description}`).includes(plain(query)));
+  const pending = items.filter((task) => !task.done).length;
 
-  const titleRef = useRef<HTMLInputElement>(null);
-
-  const reload = async () => {
-    const data = await tasksApi.list().catch(() => null);
-    if (data) setTasks(data);
-    setLoading(false);
-  };
-
-  useEffect(() => { reload(); }, []);
-  useEffect(() => {
-    if (showForm) titleRef.current?.focus();
-  }, [showForm]);
-
-  const onCreate = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!title.trim()) return;
-    const t = await tasksApi.create({ title: title.trim(), priority, due_date: dueDate || null });
-    setTasks((prev) => [t, ...prev]);
-    setTitle('');
-    setDueDate('');
-    setPriority('media');
-    setShowForm(false);
-    toast('Tarefa adicionada');
-  };
-
-  const onToggle = async (task: Task) => {
-    const updated = await tasksApi.update(task.id, { done: !task.done });
-    setTasks((prev) => prev.map((t) => (t.id === task.id ? updated : t)));
-    if (!task.done) toast('Tarefa concluída ✓');
-  };
-
-  const onDelete = async (task: Task) => {
-    await tasksApi.remove(task.id);
-    setTasks((prev) => prev.filter((t) => t.id !== task.id));
-    toast('Tarefa excluída', 'info');
-  };
-
-  const visible = tasks.filter((t) => {
-    if (filter === 'concluidas') return t.done;
-    if (filter === 'todas') return !t.done;
-    return !t.done && t.priority === filter;
+  const toggle = (task: Task) => act(async () => {
+    put(await tasksApi.update(task.id, { done_on: task.done ? null : today }));
+    if (!task.done) toast({ text: 'Tarefa concluída', undo: () => act(async () => put(await tasksApi.update(task.id, { done_on: null }))) });
   });
 
-  const counts: Record<Filter, number> = {
-    todas: tasks.filter((t) => !t.done).length,
-    alta: tasks.filter((t) => !t.done && t.priority === 'alta').length,
-    media: tasks.filter((t) => !t.done && t.priority === 'media').length,
-    baixa: tasks.filter((t) => !t.done && t.priority === 'baixa').length,
-    concluidas: tasks.filter((t) => t.done).length,
-  };
+  const remove = (task: Task) => act(async () => {
+    await tasksApi.remove(task.id);
+    drop(task.id);
+    const { title, description, due_date, priority } = task;
+    toast({ text: 'Tarefa excluída', undo: () => act(async () => {
+      const copy = await tasksApi.create({ title, description, due_date, priority });
+      put(task.done_on ? await tasksApi.update(copy.id, { done_on: task.done_on }) : copy);
+    }) });
+  });
+
+  const save = (data: Partial<Task>, id?: number) => act(async () => {
+    put(id ? await tasksApi.update(id, data) : await tasksApi.create(data));
+    setEditing(null);
+    toast({ text: id ? 'Tarefa atualizada' : 'Tarefa adicionada' });
+  });
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
-      <div className="flex items-end justify-between mb-6 sm:mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-[var(--text)]">Tarefas</h1>
-          <p className="text-sm text-[var(--text-3)] mt-1">
-            {counts.todas === 0 ? 'Tudo limpo por aqui.' : `${counts.todas} pendente${counts.todas > 1 ? 's' : ''}`}
-          </p>
-        </div>
-        <button
-          className="btn-primary gap-1.5"
-          onClick={() => setShowForm((v) => !v)}
-        >
-          <Plus size={15} />
-          Nova tarefa
-        </button>
+    <Page title="Tarefas" description={pending ? `${pending} ${pending === 1 ? 'pendente' : 'pendentes'}` : 'Tudo limpo por aqui.'} action={<Button onClick={() => setEditing('new')}><Plus size={15} aria-hidden /> Nova tarefa</Button>}>
+      {editing === 'new' && <TaskForm onSave={save} onCancel={() => setEditing(null)} />}
+
+      <div className="mb-3 flex items-center gap-2 rounded-lg border border-line bg-surface px-3 focus-within:border-line-strong">
+        <Search size={15} className="text-ink-3" aria-hidden />
+        <input type="search" aria-label="Buscar tarefa" placeholder="Buscar tarefa" value={query} onChange={(event) => setQuery(event.target.value)} className="h-9 flex-1 bg-transparent text-sm placeholder:text-ink-3 focus:outline-none" />
+      </div>
+      <div role="group" aria-label="Filtrar" className="mb-5 flex gap-1.5 overflow-x-auto pb-1">
+        {FILTERS.map(([value, label]) => {
+          const count = items.filter((task) => matches(task, value)).length;
+          return <Chip key={value} active={filter === value} onClick={() => setFilter(value)}>{label}{count > 0 && <span className="ml-1.5 tabular-nums opacity-65">{count}</span>}</Chip>;
+        })}
       </div>
 
-      {/* Form */}
-      {showForm && (
-        <form
-          onSubmit={onCreate}
-          className="card mb-6 space-y-3 fade-in border-[var(--border-strong)]"
-        >
-          <input
-            ref={titleRef}
-            className="input font-medium"
-            placeholder="O que precisa ser feito?"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            onKeyDown={(e: KeyboardEvent) => e.key === 'Escape' && setShowForm(false)}
-          />
-          <div className="flex flex-wrap gap-2 items-center">
-            {(['alta', 'media', 'baixa'] as Priority[]).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPriority(p)}
-                className={`badge transition-all ${
-                  priority === p
-                    ? PRIORITY_COLOR[p] + ' ring-1 ring-current'
-                    : 'bg-stone-100 text-stone-500 hover:bg-stone-200'
-                }`}
-              >
-                {PRIORITY_LABEL[p]}
-              </button>
-            ))}
-            <input
-              type="date"
-              className="input w-auto ml-auto"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-            />
-          </div>
-          <div className="flex justify-end gap-2">
-            <button type="button" className="btn-ghost" onClick={() => setShowForm(false)}>
-              Cancelar
-            </button>
-            <button type="submit" className="btn-primary" disabled={!title.trim()}>
-              Adicionar
-            </button>
-          </div>
-        </form>
-      )}
-
-      {/* Filters */}
-      <div className="flex gap-1 mb-5 overflow-x-auto">
-        {(['todas', 'alta', 'media', 'baixa', 'concluidas'] as Filter[]).map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 text-xs rounded-full transition-colors whitespace-nowrap ${
-              filter === f
-                ? 'bg-[var(--accent)] text-white'
-                : 'bg-stone-100 text-[var(--text-2)] hover:bg-stone-200'
-            }`}
-          >
-            {f === 'todas' ? 'Pendentes' : f === 'concluidas' ? 'Concluídas' : PRIORITY_LABEL[f]}
-            {counts[f] > 0 && (
-              <span className={`ml-1.5 ${filter === f ? 'opacity-70' : 'text-[var(--text-3)]'}`}>
-                {counts[f]}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {/* List */}
-      {loading ? (
-        <div className="space-y-2">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="card h-14 animate-pulse bg-stone-100" />
-          ))}
-        </div>
-      ) : visible.length === 0 ? (
-        <p className="text-center py-16 text-[var(--text-3)] text-sm">
-          {filter === 'concluidas' ? 'Nenhuma tarefa concluída ainda.' : 'Nenhuma tarefa por aqui.'}
-        </p>
+      {error ? <LoadError message={error} onRetry={reload} /> : loading ? <Loading /> : visible.length === 0 ? (
+        <Empty title={query ? 'Nenhuma tarefa com esse texto' : filter === 'concluidas' ? 'Nenhuma tarefa concluída ainda' : 'Nenhuma tarefa aqui'} />
       ) : (
-        <div className="space-y-2">
-          {visible.map((t) => (
-            <TaskRow
-              key={t.id}
-              task={t}
-              onToggle={onToggle}
-              onDelete={onDelete}
-              onUpdate={(updated) => setTasks((prev) => prev.map((x) => (x.id === updated.id ? updated : x)))}
-            />
+        <ul className="space-y-2">
+          {visible.map((task) => (
+            <li key={task.id}>
+              {editing === task.id ? <TaskForm task={task} onSave={save} onCancel={() => setEditing(null)} /> : (
+                <article className="card enter group flex items-start gap-3 p-4">
+                  <div className="mt-0.5"><Checkbox checked={task.done} label={task.title} onChange={() => toggle(task)} /></div>
+                  <div className="min-w-0 flex-1">
+                    <h2 className={`text-sm leading-snug ${task.done ? 'text-ink-3 line-through' : ''}`}>{task.title}</h2>
+                    {task.description && <p className="mt-0.5 whitespace-pre-line text-xs text-ink-3">{task.description}</p>}
+                    <p className="mt-2 flex flex-wrap items-center gap-2">
+                      <Badge tone={TONE[task.priority]}>{LABEL[task.priority]}</Badge>
+                      {task.done_on ? <Badge tone="good">Feita: {relativeDay(task.done_on, today).label.toLowerCase().replace(' de atraso', ' atrás')}</Badge> : task.due_date && <Due day={task.due_date} today={today} />}
+                    </p>
+                  </div>
+                  <div className="flex md:opacity-0 md:transition md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+                    {!task.done && <IconButton label={`Editar ${task.title}`} onClick={() => setEditing(task.id)}><Pencil size={14} /></IconButton>}
+                    <IconButton label={`Excluir ${task.title}`} tone="danger" onClick={() => remove(task)}><Trash2 size={14} /></IconButton>
+                  </div>
+                </article>
+              )}
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </Page>
   );
 }
 
-function TaskRow({
-  task, onToggle, onDelete, onUpdate,
-}: {
-  task: Task;
-  onToggle: (t: Task) => void;
-  onDelete: (t: Task) => void;
-  onUpdate: (t: Task) => void;
-}) {
-  const toast = useToast();
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(task.title);
-  const inputRef = useRef<HTMLInputElement>(null);
+function Due({ day, today }: { day: string; today: string }) {
+  const { label, late } = relativeDay(day, today);
+  return <Badge tone={late ? 'bad' : 'neutral'}><Calendar size={11} aria-hidden /> {label}</Badge>;
+}
 
-  useEffect(() => {
-    if (editing) inputRef.current?.focus();
-  }, [editing]);
+function TaskForm({ task, onSave, onCancel }: { task?: Task; onSave: (data: Partial<Task>, id?: number) => void; onCancel: () => void }) {
+  const [priority, setPriority] = useState<Priority>(task?.priority ?? 'media');
+  const [title, setTitle] = useState(task?.title ?? '');
 
-  const saveEdit = async () => {
-    const trimmed = draft.trim();
-    if (!trimmed || trimmed === task.title) { setEditing(false); setDraft(task.title); return; }
-    const updated = await tasksApi.update(task.id, { title: trimmed });
-    onUpdate(updated);
-    toast('Tarefa atualizada');
-    setEditing(false);
-  };
-
-  const rel = task.due_date ? relDate(task.due_date) : null;
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    onSave({ title: title.trim(), description: String(data.get('description')), due_date: String(data.get('due_date')) || null, priority }, task?.id);
+  }
 
   return (
-    <div className="card flex items-start gap-3 group fade-in">
-      <button
-        onClick={() => onToggle(task)}
-        className={`check-anim mt-0.5 w-5 h-5 shrink-0 rounded border-2 flex items-center justify-center ${
-          task.done
-            ? 'bg-emerald-500 border-emerald-500 text-white'
-            : 'border-stone-300 hover:border-stone-500'
-        }`}
-        aria-label={task.done ? 'Desmarcar' : 'Concluir'}
-      >
-        {task.done && (
-          <svg viewBox="0 0 10 8" width="10" height="8" fill="none">
-            <path d="M1 4L3.5 7L9 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        )}
-      </button>
-
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          {!editing ? (
-            <button
-              className={`text-sm text-left leading-snug ${task.done ? 'strike' : 'text-[var(--text)]'} hover:underline decoration-dotted`}
-              onClick={() => !task.done && setEditing(true)}
-              title={task.done ? '' : 'Clique para editar'}
-            >
-              {task.title}
-            </button>
-          ) : (
-            <input
-              ref={inputRef}
-              className="input py-0.5 text-sm"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onBlur={saveEdit}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') saveEdit();
-                if (e.key === 'Escape') { setEditing(false); setDraft(task.title); }
-              }}
-            />
-          )}
-          <span className={`badge text-[10px] ${PRIORITY_COLOR[task.priority]}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${PRIORITY_DOT[task.priority]}`} />
-            {PRIORITY_LABEL[task.priority]}
-          </span>
-        </div>
-        {rel && !editing && (
-          <div className={`flex items-center gap-1 mt-1 text-[10px] ${rel.late ? 'text-red-500' : 'text-[var(--text-3)]'}`}>
-            <Calendar size={10} />
-            {rel.label}
-          </div>
-        )}
+    <form onSubmit={submit} onKeyDown={(event) => event.key === 'Escape' && onCancel()} className="card enter mb-5 space-y-3 border-line-strong p-4">
+      <input autoFocus className="control font-medium" aria-label="Título" placeholder="O que precisa ser feito?" maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} />
+      <textarea name="description" rows={2} aria-label="Detalhes" className="control resize-none" placeholder="Detalhes (opcional)" defaultValue={task?.description} />
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div role="group" aria-label="Prioridade" className="flex gap-1.5">{PRIORITIES.map((value) => <Chip key={value} active={priority === value} onClick={() => setPriority(value)}>{LABEL[value]}</Chip>)}</div>
+        <Field label="Prazo"><input type="date" name="due_date" className="control text-ink" defaultValue={task?.due_date ?? ''} /></Field>
       </div>
-
-      <button
-        onClick={() => onDelete(task)}
-        className="btn-danger p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-        aria-label="Excluir"
-      >
-        <Trash2 size={14} />
-      </button>
-    </div>
+      <div className="flex justify-end gap-2"><Button tone="ghost" onClick={onCancel}>Cancelar</Button><Button type="submit" disabled={!title.trim()}>{task ? 'Salvar' : 'Adicionar'}</Button></div>
+    </form>
   );
 }
