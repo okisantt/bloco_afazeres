@@ -32,10 +32,10 @@ Não tem conta, nuvem nem telemetria. Seus dados ficam em `backend/data/app.db`,
 <table>
 <tr>
 <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/inicio-escuro.webp"><img src="docs/inicio.webp" alt="Página inicial com resumo do dia"></picture><br><sub><b>Início.</b> O dia em uma tela.</sub></td>
-<td width="50%"><img src="docs/tarefas.webp" alt="Lista de tarefas com prioridades e prazos"><br><sub><b>Tarefas.</b> O prazo aparece em palavras: hoje, amanhã, 2 dias de atraso.</sub></td>
+<td width="50%" valign="top"><img src="docs/tarefas.webp" alt="Lista de tarefas com prioridades e prazos"><br><sub><b>Tarefas.</b> O prazo aparece em palavras: hoje, amanhã, 2 dias de atraso.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/metas.webp" alt="Metas com anéis de progresso"><br><sub><b>Metas.</b> O valor pode ser digitado ou ajustado de um em um.</sub></td>
+<td valign="top"><img src="docs/metas.webp" alt="Metas com anéis de progresso"><br><sub><b>Metas.</b> O valor pode ser digitado ou ajustado de um em um.</sub></td>
 <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/habitos-escuro.webp"><img src="docs/habitos.webp" alt="Hábitos com sequência de dias"></picture><br><sub><b>Hábitos.</b> Esqueceu de marcar ontem? Clique no dia.</sub></td>
 </tr>
 </table>
