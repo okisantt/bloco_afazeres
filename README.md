@@ -1,15 +1,17 @@
 <div align="center">
 
-<a href="docs/demo.mp4"><picture>
+<p>
+<a href="https://cdn.jsdelivr.net/gh/okisantt/bloco_afazeres@main/docs/demo.mp4"><picture>
 <source media="(prefers-reduced-motion: reduce)" srcset="docs/inicio.webp">
 <img src="docs/demo.webp" width="100%" alt="Demonstração do Bloco de Afazeres: nova tarefa, conclusão com desfazer, hábito marcado, meta atingida e tema escuro">
 </picture></a>
+</p>
 
 # Bloco de Afazeres
 
 **Tarefas, metas e hábitos em um lugar só.<br>Roda no seu computador e guarda tudo em um arquivo.**
 
-[Vídeo (29 s)](docs/demo.mp4) &nbsp;|&nbsp; [Telas](#telas) &nbsp;|&nbsp; [Como rodar](#como-rodar) &nbsp;|&nbsp; [Decisões](#decisões) &nbsp;|&nbsp; [In English](#in-english)
+[Vídeo (29 s)](https://cdn.jsdelivr.net/gh/okisantt/bloco_afazeres@main/docs/demo.mp4) &nbsp;|&nbsp; [Telas](#telas) &nbsp;|&nbsp; [Como rodar](#como-rodar) &nbsp;|&nbsp; [Decisões](#decisões) &nbsp;|&nbsp; [In English](#in-english)
 
 ![React 19](https://img.shields.io/badge/React_19-20232a?logo=react) ![Express 5](https://img.shields.io/badge/Express_5-000?logo=express) ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-003b57?logo=sqlite&logoColor=white) [![CI](https://github.com/okisantt/bloco_afazeres/actions/workflows/ci.yml/badge.svg)](https://github.com/okisantt/bloco_afazeres/actions/workflows/ci.yml)
 
